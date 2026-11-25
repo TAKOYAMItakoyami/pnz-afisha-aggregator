@@ -1,0 +1,11 @@
+[flake8]
+extend-ignore =
+    E501, E265, F811,
+    W503, W504, W292
+max-line-length = 79
+max-complexity = 10
+exclude =
+    venv/,
+    env/,
+    httpcache/,
+    results/

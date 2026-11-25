@@ -1,0 +1,29 @@
+[tool.black]
+line-length = 79
+target-version = ['py312']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+    \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | _build
+  | buck-out
+  | build
+  | dist
+  | migrations
+  | venv
+  | venv312
+  | env
+  | httpcache
+  | results
+)/
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 79
+known_first_party = ["afisha_aggregator"]
