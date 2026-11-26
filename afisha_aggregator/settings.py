@@ -34,15 +34,15 @@ RESULTS_DIR = "results"
 FEEDS = {
     f"{RESULTS_DIR}/afisha_%(time)s.csv": {
         "format": "csv",
-        "fields": ["venue", "title", "date", "time", "description",
-                   "ticket_url", "ticket_note", "url"],
+        "fields": ["venue", "title", "date", "time", "price", "age_rating",
+                   "description", "ticket_url", "ticket_note", "url"],
         "overwrite": True,
         "encoding": "utf-8",
     },
 }
 
 ITEM_PIPELINES = {
-    "afisha_aggregator.pipelines.AfishaPipeline": 300,
+    "afisha_aggregator.pipelines.AfishaAggregatorPipeline": 300,
 }
 
 # Для параметров, значение которых по умолчанию является устаревшим

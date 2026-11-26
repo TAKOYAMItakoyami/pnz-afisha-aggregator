@@ -1,13 +1,15 @@
-# Define here the models for your scraped items
-#
-# See documentation in:
-# https://docs.scrapy.org/en/latest/topics/items.html
-
 from dataclasses import dataclass
 
 
 @dataclass
 class AfishaAggregatorItem:
-    # define the fields for your item here like:
-    # name: str | None = None
-    pass
+    venue: str | None = None
+    title: str | None = None
+    date: str | None = None
+    time: str | None = None
+    price: str | None = None
+    age_rating: str | None = None
+    description: str | None = None
+    ticket_url: str | None = None
+    ticket_note: str | None = None
+    url: str | None = None
