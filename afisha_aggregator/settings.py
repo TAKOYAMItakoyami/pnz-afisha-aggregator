@@ -1,6 +1,5 @@
 from pathlib import Path
 
-
 BOT_NAME = "afisha_aggregator"
 
 SPIDER_MODULE = "afisha_aggregator.spiders"
@@ -34,8 +33,18 @@ RESULTS_DIR = "results"
 FEEDS = {
     f"{RESULTS_DIR}/afisha_%(time)s.csv": {
         "format": "csv",
-        "fields": ["venue", "title", "date", "time", "price", "age_rating",
-                   "description", "ticket_url", "ticket_note", "url"],
+        "fields": [
+            "venue",
+            "title",
+            "date",
+            "time",
+            "price",
+            "age_rating",
+            "description",
+            "ticket_url",
+            "ticket_note",
+            "url",
+        ],
         "overwrite": True,
         "encoding": "utf-8",
     },
