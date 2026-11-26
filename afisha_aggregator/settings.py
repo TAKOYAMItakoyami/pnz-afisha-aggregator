@@ -1,89 +1,51 @@
-# Scrapy settings for afisha_aggregator project
-#
-# For simplicity, this file contains only settings considered important or
-# commonly used. You can find more settings consulting the documentation:
-#
-#     https://docs.scrapy.org/en/latest/topics/settings.html
-#     https://docs.scrapy.org/en/latest/topics/downloader-middleware.html
-#     https://docs.scrapy.org/en/latest/topics/spider-middleware.html
+from pathlib import Path
+
 
 BOT_NAME = "afisha_aggregator"
 
-SPIDER_MODULES = ["afisha_aggregator.spiders"]
-NEWSPIDER_MODULE = "afisha_aggregator.spiders"
+SPIDER_MODULE = "afisha_aggregator.spiders"
 
-ADDONS = {}
+NEWSPIDER_MODULE = SPIDER_MODULE
+SPIDER_MODULES = [SPIDER_MODULE]
 
-
-# Crawl responsibly by identifying yourself (and your website) on the user-agent
-#USER_AGENT = "afisha_aggregator (+http://www.yourdomain.com)"
-
-# Obey robots.txt rules
+# Подчиняться правилам в robots.txt
 ROBOTSTXT_OBEY = True
 
-# Concurrency and throttling settings
-#CONCURRENT_REQUESTS = 16
+# Настройки параллелизма и троттлинга
 CONCURRENT_REQUESTS_PER_DOMAIN = 1
 DOWNLOAD_DELAY = 1
 
-# Disable cookies (enabled by default)
-#COOKIES_ENABLED = False
+AUTOTHROTTLE_ENABLED = True
+AUTOTHROTTLE_START_DELAY = 5
+AUTOTHROTTLE_MAX_DELAY = 60
 
-# Disable Telnet Console (enabled by default)
-#TELNETCONSOLE_ENABLED = False
+RETRY_ENABLED = True
+RETRY_TIMES = 2
 
-# Override the default request headers:
-#DEFAULT_REQUEST_HEADERS = {
-#    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-#    "Accept-Language": "en",
-#}
+# Настройки кэша
+HTTPCACHE_ENABLED = True
+HTTPCACHE_EXPIRATION_SECS = 3600  # Обновление кэша через ... секунд
+HTTPCACHE_DIR = "httpcache"
 
-# Enable or disable spider middlewares
-# See https://docs.scrapy.org/en/latest/topics/spider-middleware.html
-#SPIDER_MIDDLEWARES = {
-#    "afisha_aggregator.middlewares.AfishaAggregatorSpiderMiddleware": 543,
-#}
+# Настройки результата парсинга
+BASE_DIR = Path(__file__).parent.parent
+RESULTS_DIR = "results"
 
-# Enable or disable downloader middlewares
-# See https://docs.scrapy.org/en/latest/topics/downloader-middleware.html
-#DOWNLOADER_MIDDLEWARES = {
-#    "afisha_aggregator.middlewares.AfishaAggregatorDownloaderMiddleware": 543,
-#}
+FEEDS = {
+    f"{RESULTS_DIR}/afisha_%(time)s.csv": {
+        "format": "csv",
+        "fields": ["venue", "title", "date", "time", "description",
+                   "ticket_url", "ticket_note", "url"],
+        "overwrite": True,
+        "encoding": "utf-8",
+    },
+}
 
-# Enable or disable extensions
-# See https://docs.scrapy.org/en/latest/topics/extensions.html
-#EXTENSIONS = {
-#    "scrapy.extensions.telnet.TelnetConsole": None,
-#}
+ITEM_PIPELINES = {
+    "afisha_aggregator.pipelines.AfishaPipeline": 300,
+}
 
-# Configure item pipelines
-# See https://docs.scrapy.org/en/latest/topics/item-pipeline.html
-#ITEM_PIPELINES = {
-#    "afisha_aggregator.pipelines.AfishaAggregatorPipeline": 300,
-#}
-
-# Enable and configure the AutoThrottle extension (disabled by default)
-# See https://docs.scrapy.org/en/latest/topics/autothrottle.html
-#AUTOTHROTTLE_ENABLED = True
-# The initial download delay
-#AUTOTHROTTLE_START_DELAY = 5
-# The maximum download delay to be set in case of high latencies
-#AUTOTHROTTLE_MAX_DELAY = 60
-# The average number of requests Scrapy should be sending in parallel to
-# each remote server
-#AUTOTHROTTLE_TARGET_CONCURRENCY = 1.0
-# Enable showing throttling stats for every response received:
-#AUTOTHROTTLE_DEBUG = False
-
-# Enable and configure HTTP caching (disabled by default)
-# See https://docs.scrapy.org/en/latest/topics/downloader-middleware.html#httpcache-middleware-settings
-#HTTPCACHE_ENABLED = True
-#HTTPCACHE_EXPIRATION_SECS = 0
-#HTTPCACHE_DIR = "httpcache"
-#HTTPCACHE_IGNORE_HTTP_CODES = []
-#HTTPCACHE_STORAGE = "scrapy.extensions.httpcache.FilesystemCacheStorage"
-
-# Set settings whose default value is deprecated to a future-proof value
+# Для параметров, значение которых по умолчанию является устаревшим
 DOWNLOADER_MIDDLEWARE_RESPONSE_EXCEPTIONS = True
 FEED_EXPORT_ENCODING = "utf-8"
 FEED_MODE = "create"
