@@ -8,17 +8,12 @@ from afisha_aggregator.items import AfishaAggregatorItem
 class PuppetHouseSpider(scrapy.Spider):
     name = "puppet_house"
     allowed_domains = ["puppet-house.ru"]
-    # Репертуар и расписание
-    start_urls = [
-        "https://puppet-house.ru/repertuar/",
-        "https://puppet-house.ru/расписание-спектаклей/",
-    ]
 
-    def parse(self, response):
-        if "repertuar" in response.url:
-            return self.parse_repertuar(response)
-        elif "расписание-спектаклей" in response.url:
-            return self.parse_schedule(response)
+    async def start(self):
+        yield scrapy.Request(
+            "https://puppet-house.ru/repertuar/",
+            callback=self.parse_repertuar
+        )
 
     def parse_repertuar(self, response):
         """Собирает словарь с описаниями спектаклей."""

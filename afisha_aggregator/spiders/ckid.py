@@ -48,6 +48,7 @@ class CkidSpider(scrapy.Spider):
             description = description.replace(age_rating, "").strip()
         # 5. Билеты
         ticket_url = None
+        ticket_note = "Уточняйте в кассе"
         button_onclick = response.css(
             'div.page-afiha button::attr(onclick)'
         ).get()
@@ -56,8 +57,6 @@ class CkidSpider(scrapy.Spider):
             if match_url:
                 ticket_url = match_url.group(1)
                 ticket_note = "Купить билет"
-        if not ticket_url:
-            ticket_note = "Уточняйте в кассе"
         yield AfishaAggregatorItem(
             venue="Центр культуры и досуга",
             title=title,
