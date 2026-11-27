@@ -42,7 +42,7 @@ class PenzakoncertSpider(scrapy.Spider):
             description = description.replace(age_rating, "").strip()
         # 5. Ссылка на покупку билета, цена и особые пометки
         ticket_url = response.css('a.btn-outline-primary::attr(href)').get()
-        price_text = None  # На этом сайте цена в iframe (вне возможности scrapy)
+        price_text = None  # На этом сайте цена в intickets (вне возможности scrapy)
         if ticket_url:
             ticket_note = "Купить билет"
         else:

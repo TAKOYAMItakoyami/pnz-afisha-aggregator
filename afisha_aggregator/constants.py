@@ -1,0 +1,1 @@
+CKID_BASE_URL = "https://xn----8sbkfkcn2aq9d.xn--p1ai/"
