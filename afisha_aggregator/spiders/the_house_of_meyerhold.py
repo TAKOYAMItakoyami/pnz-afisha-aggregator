@@ -1,13 +1,30 @@
-import re
-
 import scrapy
 
+from afisha_aggregator.constants import (
+    AGE_RATING_STRICT_RE,
+    BUY_BUTTON_TEXT,
+    MEYERHOLD_ARCHIVE_REPERTUAR_MARKER,
+    MEYERHOLD_ARCHIVE_REPERTUAR_URL,
+    MEYERHOLD_CURRENT_REPERTUAR_MARKER,
+    MEYERHOLD_CURRENT_REPERTUAR_URL,
+    MEYERHOLD_DOMAIN,
+    MEYERHOLD_INTICKETS_URL,
+    MEYERHOLD_SCHEDULE_URL,
+    MEYERHOLD_TITLE_NOISE,
+    MIN_EVENT_COLUMNS,
+    PRICE_TICKETS_LABEL,
+    TABLE_HEADER_ROWS,
+    TICKET_NOTE_AT_BOX_OFFICE,
+    TICKET_NOTE_BUY,
+    UNKNOWN_TITLE_FALLBACK,
+    VENUE_MEYERHOLD,
+)
 from afisha_aggregator.items import AfishaAggregatorItem
 
 
 class TheHouseOfMeyerholdSpider(scrapy.Spider):
     name = "the_house_of_meyerhold"
-    allowed_domains = ["dommeyerholda.ru"]
+    allowed_domains = [MEYERHOLD_DOMAIN]
 
     def __init__(self, *args, **kwargs):
         super(TheHouseOfMeyerholdSpider, self).__init__(*args, **kwargs)
@@ -16,14 +33,12 @@ class TheHouseOfMeyerholdSpider(scrapy.Spider):
         self.plays_pages_done = (
             False  # Флаг: закончились ли страницы спектаклей
         )
-        self.schedule_url = (
-            "https://dommeyerholda.ru/repertuar-na-oktyabr-2024/"
-        )
+        self.schedule_url = MEYERHOLD_SCHEDULE_URL
 
     async def start(self):
         # Начало со страницы "Текущий репертуар"
         yield scrapy.Request(
-            "https://dommeyerholda.ru/category/spektakli/tekushchij-repertuar/",
+            MEYERHOLD_CURRENT_REPERTUAR_URL,
             callback=self.parse_plays_pages_urls,
         )
 
@@ -44,13 +59,13 @@ class TheHouseOfMeyerholdSpider(scrapy.Spider):
             )
         else:
             # Если страницы закончились, переключение на архивные спектакли
-            if "tekushchij-repertuar" in response.url:
+            if MEYERHOLD_CURRENT_REPERTUAR_MARKER in response.url:
                 yield scrapy.Request(
-                    "https://dommeyerholda.ru/category/spektakli/arkhivnye-spektakli/",
+                    MEYERHOLD_ARCHIVE_REPERTUAR_URL,
                     callback=self.parse_plays_pages_urls,
                 )
             # Если архивные закончились — флаг готовности
-            elif "arkhivnye-spektakli" in response.url:
+            elif MEYERHOLD_ARCHIVE_REPERTUAR_MARKER in response.url:
                 self.plays_pages_done = True
                 # Если все страницы спектаклей скачаны, запуск парсера расписания
                 if self.pending_plays == 0:
@@ -67,7 +82,7 @@ class TheHouseOfMeyerholdSpider(scrapy.Spider):
                 p.strip()
                 for p in desc_parts
                 if p.strip()
-                if p.strip() != "Купить билет"
+                if p.strip() != BUY_BUTTON_TEXT
             ]
         )
         if title and desc:
@@ -82,9 +97,9 @@ class TheHouseOfMeyerholdSpider(scrapy.Spider):
     def parse_schedule(self, response):
         """Запускает парсинг строк таблицы расписания."""
         table_rows = response.css("table tbody tr")
-        for row in table_rows[1:]:
+        for row in table_rows[TABLE_HEADER_ROWS:]:
             tds = row.css("td")
-            if len(tds) < 5:
+            if len(tds) < MIN_EVENT_COLUMNS:
                 continue
             yield self._parse_row(tds, response.url)
 
@@ -98,11 +113,13 @@ class TheHouseOfMeyerholdSpider(scrapy.Spider):
         ticket_url, ticket_note = self._parse_tickets(tds[4])
 
         return AfishaAggregatorItem(
-            venue="Дом Мейерхольда",
+            venue=VENUE_MEYERHOLD,
             title=title_text,
             date=self._collect_text(tds[0]),
             time=self._collect_text(tds[1]),
-            price=self._collect_text(tds[4]).replace("Билеты", "").strip(),
+            price=self._collect_text(tds[4])
+            .replace(PRICE_TICKETS_LABEL, "")
+            .strip(),
             age_rating=self._parse_age_rating(tds[2]),
             description=self._find_description(title_text),
             ticket_url=ticket_url,
@@ -120,7 +137,7 @@ class TheHouseOfMeyerholdSpider(scrapy.Spider):
         """Находит возрастной рейтинг вида '6+'."""
         for part in td.css("::text").getall():
             part = part.strip()
-            if re.match(r"^\d+\+$", part):
+            if AGE_RATING_STRICT_RE.match(part):
                 return part
         return None
 
@@ -132,18 +149,17 @@ class TheHouseOfMeyerholdSpider(scrapy.Spider):
         clean_title_parts = [
             p.strip()
             for p in title_parts
-            if p.strip()
-            and p.strip() not in ["ПРЕМЬЕРА", "Спектакль забронирован"]
+            if p.strip() and p.strip() not in MEYERHOLD_TITLE_NOISE
         ]
         # Название не нашлось - страховка
-        return " ".join(clean_title_parts) or "Неизвестный спектакль"
+        return " ".join(clean_title_parts) or UNKNOWN_TITLE_FALLBACK
 
     def _parse_tickets(self, td):
         """Определяет ссылку на билеты и примечание к ней."""
         ticket_url = td.css("a::attr(href)").get()
-        if ticket_url == "http://iframeab-pre10933.intickets.ru/events/":
-            return ticket_url, "Купить билет"
-        return None, "Уточняйте в кассе"
+        if ticket_url == MEYERHOLD_INTICKETS_URL:
+            return ticket_url, TICKET_NOTE_BUY
+        return None, TICKET_NOTE_AT_BOX_OFFICE
 
     def _find_description(self, title_text):
         """

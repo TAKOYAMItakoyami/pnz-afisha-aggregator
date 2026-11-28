@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from afisha_aggregator.constants import FIELD_NAMES, RESULTS_DIR_NAME
+
 BOT_NAME = "afisha_aggregator"
 
 SPIDER_MODULE = "afisha_aggregator.spiders"
@@ -28,23 +30,12 @@ HTTPCACHE_DIR = "httpcache"
 
 # Настройки результата парсинга
 BASE_DIR = Path(__file__).parent.parent
-RESULTS_DIR = "results"
+RESULTS_DIR = RESULTS_DIR_NAME
 
 FEEDS = {
     f"{RESULTS_DIR}/afisha_%(time)s.csv": {
         "format": "csv",
-        "fields": [
-            "venue",
-            "title",
-            "date",
-            "time",
-            "price",
-            "age_rating",
-            "description",
-            "ticket_url",
-            "ticket_note",
-            "url",
-        ],
+        "fields": FIELD_NAMES,
         "overwrite": True,
         "encoding": "utf-8",
     },

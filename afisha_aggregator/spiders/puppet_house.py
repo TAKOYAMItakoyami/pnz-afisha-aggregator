@@ -1,18 +1,27 @@
-import re
-
 import scrapy
 
+from afisha_aggregator.constants import (
+    AGE_RATING_STRICT_RE,
+    MIN_EVENT_COLUMNS,
+    PUPPET_HOUSE_DOMAIN,
+    PUPPET_HOUSE_REPERTUAR_URL,
+    PUPPET_HOUSE_SCHEDULE_URL,
+    PUPPET_HOUSE_TITLE_NOISE,
+    SCHEDULE_MAIN_HEADING,
+    TABLE_HEADER_ROWS,
+    TICKET_NOTE_BUY,
+    VENUE_PUPPET_HOUSE,
+)
 from afisha_aggregator.items import AfishaAggregatorItem
 
 
 class PuppetHouseSpider(scrapy.Spider):
     name = "puppet_house"
-    allowed_domains = ["puppet-house.ru"]
+    allowed_domains = [PUPPET_HOUSE_DOMAIN]
 
     async def start(self):
         yield scrapy.Request(
-            "https://puppet-house.ru/repertuar/",
-            callback=self.parse_repertuar
+            PUPPET_HOUSE_REPERTUAR_URL, callback=self.parse_repertuar
         )
 
     def parse_repertuar(self, response):
@@ -33,7 +42,7 @@ class PuppetHouseSpider(scrapy.Spider):
             if description_text:
                 descriptions[title] = description_text
         yield scrapy.Request(
-            url="https://puppet-house.ru/расписание-спектаклей/",
+            url=PUPPET_HOUSE_SCHEDULE_URL,
             callback=self.parse_schedule,
             meta={"descriptions": descriptions},
         )
@@ -59,16 +68,16 @@ class PuppetHouseSpider(scrapy.Spider):
         """Возвращает название месяца из заголовка или прежнее значение."""
         text = element.css("::text").get(default="").strip()
         # Отсекаем главный заголовок "Расписание спектаклей", если он есть
-        if text and text != "Расписание спектаклей":
+        if text and text != SCHEDULE_MAIN_HEADING:
             return text
         return current_month
 
     def _parse_figure(self, element, descriptions, current_month, url):
         """Парсит одну таблицу мероприятий."""
         rows = element.css("table tbody tr")
-        for row in rows[1:]:  # Пропуск первой строки таблицы с заголовками
+        for row in rows[TABLE_HEADER_ROWS:]:  # Пропуск строки с заголовками
             tds = row.css("td")
-            if len(tds) < 5:
+            if len(tds) < MIN_EVENT_COLUMNS:
                 continue
             # 1. Дата
             date_text = tds[0].css("::text").get(default="").strip()
@@ -84,7 +93,7 @@ class PuppetHouseSpider(scrapy.Spider):
             description = self._find_description(title, descriptions)
 
             yield AfishaAggregatorItem(
-                venue="Кукольный дом",
+                venue=VENUE_PUPPET_HOUSE,
                 title=title,
                 date=f"{date_text} ({current_month})",
                 time=time_text,
@@ -105,10 +114,10 @@ class PuppetHouseSpider(scrapy.Spider):
             part = part.strip()
             if not part:
                 continue
-            if re.match(r"^\d+\+$", part):
+            if AGE_RATING_STRICT_RE.match(part):
                 age_rating = part
                 continue
-            if part in ["ПРЕМЬЕРА!", "Большой зал", "Малый зал"]:
+            if part in PUPPET_HOUSE_TITLE_NOISE:
                 continue
             clean_title_parts.append(part)
         return " ".join(clean_title_parts), age_rating
@@ -122,8 +131,8 @@ class PuppetHouseSpider(scrapy.Spider):
         """Возвращает ссылку на билеты и примечание к ней."""
         ticket_links = td.css("a::attr(href)").getall()
         if ticket_links:
-            # Если ссылок несколько, склейка их через пробел или " | "
-            return " | ".join(ticket_links), "Купить билет"
+            # Если ссылок несколько, склейка через " | "
+            return " | ".join(ticket_links), TICKET_NOTE_BUY
         # Если ссылок нет, забрать текст (например, "Уточняйте по телефону")
         return None, td.css("::text").get(default="").strip()
 

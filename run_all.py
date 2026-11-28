@@ -12,23 +12,26 @@ from afisha_aggregator.spiders.the_house_of_meyerhold import (
 )
 from afisha_aggregator.spiders.penzakoncert import PenzakoncertSpider
 from afisha_aggregator.spiders.ckid import CkidSpider
+from afisha_aggregator.constants import (
+    FIELD_NAMES,
+    RESULTS_DIR_NAME,
+    VENUE_CKID,
+    VENUE_MEYERHOLD,
+    VENUE_PENZAKONCERT,
+    VENUE_PUPPET_HOUSE,
+)
 
 
 BASE_DIR = Path(__file__).parent
-RESULTS_DIR = BASE_DIR / "results"
+RESULTS_DIR = BASE_DIR / RESULTS_DIR_NAME
 OUTPUT_FILE = RESULTS_DIR / "all_events.csv"
-
-FIELDS = [
-    "venue", "title", "date", "time", "price", "age_rating",
-    "description", "ticket_url", "ticket_note", "url",
-]
 
 # Класс паука, имя файла, название площадки — для итоговой сводки
 SPIDERS_INFO = [
-    (PuppetHouseSpider, "puppet_house.csv", "Кукольный дом"),
-    (TheHouseOfMeyerholdSpider, "meyerhold.csv", "Дом Мейерхольда"),
-    (PenzakoncertSpider, "penzakoncert.csv", "Пензаконцерт"),
-    (CkidSpider, "ckid.csv", "Центр культуры и досуга"),
+    (PuppetHouseSpider, "puppet_house.csv", VENUE_PUPPET_HOUSE),
+    (TheHouseOfMeyerholdSpider, "meyerhold.csv", VENUE_MEYERHOLD),
+    (PenzakoncertSpider, "penzakoncert.csv", VENUE_PENZAKONCERT),
+    (CkidSpider, "ckid.csv", VENUE_CKID),
 ]
 
 
@@ -107,7 +110,7 @@ def main():
             "FEEDS": {
                 f"{RESULTS_DIR}/{filename}": {
                     "format": "csv",
-                    "fields": FIELDS,
+                    "fields": FIELD_NAMES,
                     "overwrite": True,
                     # utf-8-sig (с BOM) — чтобы кириллица корректно
                     # открывалась в Excel
