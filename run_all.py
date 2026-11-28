@@ -5,13 +5,6 @@ from pathlib import Path
 from scrapy.crawler import CrawlerProcess
 from scrapy.utils.project import get_project_settings
 
-# Классы пауков
-from afisha_aggregator.spiders.puppet_house import PuppetHouseSpider
-from afisha_aggregator.spiders.the_house_of_meyerhold import (
-    TheHouseOfMeyerholdSpider
-)
-from afisha_aggregator.spiders.penzakoncert import PenzakoncertSpider
-from afisha_aggregator.spiders.ckid import CkidSpider
 from afisha_aggregator.constants import (
     CSV_ENCODING,
     FIELD_NAMES,
@@ -22,6 +15,13 @@ from afisha_aggregator.constants import (
     VENUE_PUPPET_HOUSE,
 )
 
+# Классы пауков
+from afisha_aggregator.spiders.ckid import CkidSpider
+from afisha_aggregator.spiders.penzakoncert import PenzakoncertSpider
+from afisha_aggregator.spiders.puppet_house import PuppetHouseSpider
+from afisha_aggregator.spiders.the_house_of_meyerhold import (
+    TheHouseOfMeyerholdSpider,
+)
 
 BASE_DIR = Path(__file__).parent
 RESULTS_DIR = BASE_DIR / RESULTS_DIR_NAME
@@ -56,9 +56,7 @@ def merge_csvs():
         print("Нет файлов для объединения.")
         return
 
-    with open(
-        OUTPUT_FILE, "w", newline="", encoding=CSV_ENCODING
-    ) as outfile:
+    with open(OUTPUT_FILE, "w", newline="", encoding=CSV_ENCODING) as outfile:
         writer = csv.writer(outfile)
         header_written = False
         for file_path in sorted(csv_files):
