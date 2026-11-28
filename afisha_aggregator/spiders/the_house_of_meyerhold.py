@@ -20,6 +20,7 @@ from afisha_aggregator.constants import (
     VENUE_MEYERHOLD,
 )
 from afisha_aggregator.items import AfishaAggregatorItem
+from afisha_aggregator.utils import join_text_parts
 
 
 class TheHouseOfMeyerholdSpider(scrapy.Spider):
@@ -115,9 +116,9 @@ class TheHouseOfMeyerholdSpider(scrapy.Spider):
         return AfishaAggregatorItem(
             venue=VENUE_MEYERHOLD,
             title=title_text,
-            date=self._collect_text(tds[0]),
-            time=self._collect_text(tds[1]),
-            price=self._collect_text(tds[4])
+            date=join_text_parts(tds[0].css("::text").getall()),
+            time=join_text_parts(tds[1].css("::text").getall()),
+            price=join_text_parts(tds[4].css("::text").getall())
             .replace(PRICE_TICKETS_LABEL, "")
             .strip(),
             age_rating=self._parse_age_rating(tds[2]),
@@ -125,12 +126,6 @@ class TheHouseOfMeyerholdSpider(scrapy.Spider):
             ticket_url=ticket_url,
             ticket_note=ticket_note,
             url=url,
-        )
-
-    def _collect_text(self, td):
-        """Склеивает непустые текстовые узлы ячейки через пробел."""
-        return " ".join(
-            [t.strip() for t in td.css("::text").getall() if t.strip()]
         )
 
     def _parse_age_rating(self, td):

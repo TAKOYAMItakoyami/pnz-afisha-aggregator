@@ -1,8 +1,6 @@
 import scrapy
 
 from afisha_aggregator.constants import (
-    AGE_RATING_SEARCH_RE,
-    DATE_TIME_SEPARATOR,
     FREE_ENTRY_KEYWORD,
     FREE_ENTRY_PRICE,
     PENZAKONCERT_AFISHA_URL,
@@ -12,6 +10,11 @@ from afisha_aggregator.constants import (
     VENUE_PENZAKONCERT,
 )
 from afisha_aggregator.items import AfishaAggregatorItem
+from afisha_aggregator.utils import (
+    extract_age_rating,
+    join_text_parts,
+    split_date_time,
+)
 
 
 class PenzakoncertSpider(scrapy.Spider):
@@ -35,21 +38,12 @@ class PenzakoncertSpider(scrapy.Spider):
         title = response.css("h2.display-4::text").get(default="").strip()
         # 2. Дата и время
         date_time_text = response.css("h3.mb-0::text").get(default="").strip()
-        date_text = date_time_text
-        time_text = ""
-        if DATE_TIME_SEPARATOR in date_time_text:
-            parts = date_time_text.split(DATE_TIME_SEPARATOR)
-            date_text = parts[0].strip()
-            time_text = parts[1].strip()
+        date_text, time_text = split_date_time(date_time_text)
         # 3. Описание
         desc_parts = response.css("article.PageEventAnons ::text").getall()
-        description = " ".join([p.strip() for p in desc_parts if p.strip()])
+        description = join_text_parts(desc_parts)
         # 4. Возрастной рейтинг
-        age_rating = None
-        match = AGE_RATING_SEARCH_RE.search(description)
-        if match:
-            age_rating = match.group(1)
-            description = description.replace(age_rating, "").strip()
+        age_rating, description = extract_age_rating(description)
         # 5. Ссылка на покупку билета, цена и особые пометки
         ticket_url = response.css("a.btn-outline-primary::attr(href)").get()
         price_text = (

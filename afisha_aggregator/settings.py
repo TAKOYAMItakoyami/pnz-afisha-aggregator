@@ -1,6 +1,10 @@
 from pathlib import Path
 
-from afisha_aggregator.constants import FIELD_NAMES, RESULTS_DIR_NAME
+from afisha_aggregator.constants import (
+    CSV_ENCODING,
+    FIELD_NAMES,
+    RESULTS_DIR_NAME,
+)
 
 BOT_NAME = "afisha_aggregator"
 
@@ -37,7 +41,7 @@ FEEDS = {
         "format": "csv",
         "fields": FIELD_NAMES,
         "overwrite": True,
-        "encoding": "utf-8",
+        "encoding": CSV_ENCODING,
     },
 }
 

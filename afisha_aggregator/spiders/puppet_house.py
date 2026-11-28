@@ -13,6 +13,7 @@ from afisha_aggregator.constants import (
     VENUE_PUPPET_HOUSE,
 )
 from afisha_aggregator.items import AfishaAggregatorItem
+from afisha_aggregator.utils import join_text_parts
 
 
 class PuppetHouseSpider(scrapy.Spider):
@@ -37,8 +38,7 @@ class PuppetHouseSpider(scrapy.Spider):
                     "p ::text"
                 ).getall()  # Описание спектакля Крошка Енот находится не в таблице!
             )
-            clean_parts = [part.strip() for part in text_parts if part.strip()]
-            description_text = " ".join(clean_parts)
+            description_text = join_text_parts(text_parts)
             if description_text:
                 descriptions[title] = description_text
         yield scrapy.Request(
@@ -124,8 +124,7 @@ class PuppetHouseSpider(scrapy.Spider):
 
     def _parse_time(self, td):
         """Собирает все варианты времени начала."""
-        time_parts = td.css("::text").getall()
-        return ", ".join([t.strip() for t in time_parts if t.strip()])
+        return join_text_parts(td.css("::text").getall(), ", ")
 
     def _parse_tickets(self, td):
         """Возвращает ссылку на билеты и примечание к ней."""

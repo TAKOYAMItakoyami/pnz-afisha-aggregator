@@ -13,6 +13,7 @@ from afisha_aggregator.spiders.the_house_of_meyerhold import (
 from afisha_aggregator.spiders.penzakoncert import PenzakoncertSpider
 from afisha_aggregator.spiders.ckid import CkidSpider
 from afisha_aggregator.constants import (
+    CSV_ENCODING,
     FIELD_NAMES,
     RESULTS_DIR_NAME,
     VENUE_CKID,
@@ -55,12 +56,14 @@ def merge_csvs():
         print("Нет файлов для объединения.")
         return
 
-    with open(OUTPUT_FILE, "w", newline="", encoding="utf-8-sig") as outfile:
+    with open(
+        OUTPUT_FILE, "w", newline="", encoding=CSV_ENCODING
+    ) as outfile:
         writer = csv.writer(outfile)
         header_written = False
         for file_path in sorted(csv_files):
             with open(
-                file_path, "r", newline="", encoding="utf-8-sig"
+                file_path, "r", newline="", encoding=CSV_ENCODING
             ) as infile:
                 reader = csv.reader(infile)
                 try:
@@ -84,7 +87,7 @@ def summarize():
         )
         return
     counts = {}
-    with open(OUTPUT_FILE, newline="", encoding="utf-8-sig") as infile:
+    with open(OUTPUT_FILE, newline="", encoding=CSV_ENCODING) as infile:
         for row in csv.DictReader(infile):
             venue = (row.get("venue") or "").strip()
             counts[venue] = counts.get(venue, 0) + 1
@@ -112,9 +115,7 @@ def main():
                     "format": "csv",
                     "fields": FIELD_NAMES,
                     "overwrite": True,
-                    # utf-8-sig (с BOM) — чтобы кириллица корректно
-                    # открывалась в Excel
-                    "encoding": "utf-8-sig",
+                    "encoding": CSV_ENCODING,
                 }
             }
         }

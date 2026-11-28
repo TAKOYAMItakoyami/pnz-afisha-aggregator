@@ -59,6 +59,8 @@ AGE_RATING_STRICT_RE = re.compile(r"^\d+\+$")
 
 # --- Экспорт результатов ---
 RESULTS_DIR_NAME = "results"
+# utf-8-sig (с BOM) — чтобы кириллица корректно открывалась в Excel
+CSV_ENCODING = "utf-8-sig"
 FIELD_NAMES = [
     "venue",
     "title",
